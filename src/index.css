@@ -70,4 +70,34 @@
   .content-panel {
     @apply rounded-xl border border-subtle bg-surface p-4 sm:p-6;
   }
+
+  .explorer-input {
+    @apply mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-control bg-surface px-3 py-2 text-base text-foreground;
+  }
+  .explorer-button {
+    @apply min-h-11 rounded-lg border border-control bg-surface px-4 py-2 font-semibold text-foreground hover:bg-hover;
+  }
+  .filter-option {
+    @apply flex min-h-11 items-center gap-2;
+  }
+  .filter-option input { accent-color: var(--accent); }
+  .performance-caution {
+    @apply rounded-lg border border-control bg-selection p-3 text-sm;
+  }
+  .error-panel { @apply rounded-lg border border-control p-4; }
+  .workload-dialog {
+    @apply fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-xl border border-control bg-surface p-6 text-foreground;
+  }
+  .workload-dialog::backdrop { background: rgb(0 0 0 / 60%); }
+  .transaction-scroll {
+    @apply max-h-[36rem] overflow-auto rounded-lg border border-control;
+  }
+  .transaction-table { width: 100%; min-width: 1150px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+  .transaction-table th { position: sticky; top: 0; z-index: 1; background: var(--surface); text-align: left; }
+  .transaction-table th, .transaction-table td { padding: 12px; border-bottom: 1px solid var(--border-subtle); }
+  .transaction-table td { height: 48px; }
+  .transaction-table tbody tr:hover { background: var(--hover-background); }
+  .transaction-table .amount-cell { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .table-sort { min-height: 44px; padding: 4px; }
+  .status-badge { @apply rounded border border-control px-2 py-1 capitalize; }
 }
