@@ -1,8 +1,8 @@
 # FEL-12 deterministic transaction datasets
 
-This implements the preparation boundary in ADR-004. ADR-005's shared search,
-filtering, sorting, and display processing remain future work. The engine does not
-mount UI, render a table, or run a benchmark.
+This implements the preparation boundary in ADR-004. FEL-13 connects this engine through the explorer's React lifecycle hook and adds
+shared domain processing and display formatting; see [Transaction Explorer](TRANSACTION-EXPLORER.md).
+The engine itself does not mount UI, render a table, or run a benchmark.
 
 ## Version 1 contract
 
@@ -53,12 +53,12 @@ record copies its predecessor's date and amount *after* consuming its usual draw
 providing deliberate sorting ties without changing stream consumption. Reported
 probabilities are sampling rules, not guarantees of exact category counts.
 
-The future shared processor must use date-descending default order, with ascending
+The shared processor uses date-descending default order, with ascending
 ID code-unit comparison as the tie-break for either date or amount sort direction.
 Zero-padded ASCII IDs make that order unambiguous without locale dependence. It
-must sort derived references rather than mutate cached records. Display INR with
+sorts derived references rather than mutating cached records. Display INR with
 two decimal places and explicit incoming/outgoing direction; parse calendar dates
-without shifting the day into another timezone. No display formatter is added here.
+without shifting the day into another timezone. FEL-13 supplies shared display formatters in the transaction domain.
 
 ## Public interface and ownership
 
@@ -81,9 +81,9 @@ load returns a promise with a `ready`, `cancelled`, or `error` result.
 `cancel()` settles current work as cancelled while retaining completed cache
 entries. `dispose()` also clears the cache and permanently rejects later loads
 with an error result; it is safe to call more than once. A retry is a new `load()`.
-The future controller should clear the current display when preparation starts,
-show only a current `ready` result, and ignore cancelled results. Errors contain no
-old dataset to accidentally relabel. React integration is deliberately deferred.
+The FEL-13 controller clears the current display when preparation starts,
+shows only a current `ready` result, and ignores cancelled results. Errors contain no
+old dataset to accidentally relabel. React integration is implemented in FEL-13; the original FEL-12 verification below remains engine-only evidence.
 
 The manager snapshots configuration before starting work. A new load supersedes
 pending work, even if the new selection is cached or invalid. One current worker
