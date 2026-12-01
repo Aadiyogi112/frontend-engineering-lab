@@ -5,6 +5,7 @@ import { explorerReducer, initialExplorerState } from './explorerReducer.ts'
 import { useDataset } from './useDataset.ts'
 import ExplorerControls from './ExplorerControls.tsx'
 import LargeDatasetDialog from './LargeDatasetDialog.tsx'
+import OptimizedTransactionTable from './OptimizedTransactionTable.tsx'
 import NormalTransactionTable from './NormalTransactionTable.tsx'
 
 function ResultAnnouncement({ message }: { message: string }) {
@@ -24,6 +25,8 @@ export default function TransactionExplorer() {
     ? `Matching ${processed.matchingCount.toLocaleString('en-IN')} of ${state.size.toLocaleString('en-IN')} transactions`
     : result?.status === 'error' ? '' : `Preparing ${state.size.toLocaleString('en-IN')} transactions`
 
+  const ActiveTable = state.mode === 'normal' ? NormalTransactionTable : OptimizedTransactionTable
+
   return (
     <>
       <section aria-labelledby="overview" className="space-y-4">
@@ -31,7 +34,7 @@ export default function TransactionExplorer() {
         <div className="content-panel space-y-4">
           <p className="text-sm font-semibold text-accent">Synthetic data · Engineering lab</p>
           <h3 className="text-xl font-semibold">Explore the cost of rendering at scale</h3>
-          <p className="max-w-3xl text-muted">Explore deterministic financial transactions with the all-row Normal baseline. Dataset preparation runs in a Web Worker; transaction processing and rendering run on the main thread.</p>
+          <p className="max-w-3xl text-muted">Explore deterministic financial transactions with the all-row Normal baseline or virtualized Optimized table. Dataset preparation runs in a Web Worker; transaction processing and rendering run on the main thread.</p>
           <div className="flex flex-wrap items-start gap-6">
             <label>Dataset<select className="explorer-input" value={state.size} onChange={e => {
               const size = datasetSizes.find(value => value === Number(e.target.value))
@@ -39,14 +42,14 @@ export default function TransactionExplorer() {
             }}>{datasetSizes.map(size => <option key={size} value={size}>{size.toLocaleString('en-IN')} transactions</option>)}</select></label>
             <fieldset className="min-w-0"><legend className="mb-1">Viewing mode</legend>
               <div className="flex flex-wrap gap-3">
-                <label className="filter-option"><input type="radio" name="mode" checked readOnly />Normal</label>
-                <label className="filter-option text-muted"><input type="radio" name="mode" disabled />Optimized · Unavailable</label>
+                <label className="filter-option"><input type="radio" name="mode" checked={state.mode === 'normal'} onChange={() => dispatch({ type: 'request-mode', mode: 'normal' })} />Normal</label>
+                <label className="filter-option"><input type="radio" name="mode" checked={state.mode === 'optimized'} onChange={() => dispatch({ type: 'request-mode', mode: 'optimized' })} />Optimized</label>
                 <label className="filter-option text-muted"><input type="radio" name="mode" disabled />Compare · Unavailable</label>
               </div>
             </fieldset>
           </div>
-          <p className="performance-caution">Normal renders every matching row. Large datasets may make the browser unresponsive; even 10K can be slow. There is no pagination or virtualization.</p>
-          <p className="text-sm text-muted">Optimized and Compare are not implemented. Performance: Not Measured.</p>
+          <p className="performance-caution">Normal renders every matching row. Large datasets may make the browser unresponsive; even 10K can be slow. Optimized renders visible rows plus overscan; both modes expose every match.</p>
+          <p className="text-sm text-muted">Compare is not implemented. Performance: Not Measured.</p>
         </div>
       </section>
 
@@ -68,7 +71,7 @@ export default function TransactionExplorer() {
                 <h3 className="font-semibold">No transactions match these selections</h3>
                 <p className="mt-2 text-muted">Adjust the search or filters above, or reset the explorer.</p>
                 <button className="explorer-button mt-3" onClick={() => dispatch({ type: 'reset' })}>Reset explorer</button>
-              </div> : <NormalTransactionTable records={processed.records} size={state.size} selections={state.selections}
+              </div> : <ActiveTable records={processed.records} size={state.size} selections={state.selections}
                 onSort={sortField => dispatch({ type: 'select', selections: {
                   sortField, sortDirection: state.selections.sortField === sortField && state.selections.sortDirection === 'asc' ? 'desc' : 'asc',
                 } })} />}

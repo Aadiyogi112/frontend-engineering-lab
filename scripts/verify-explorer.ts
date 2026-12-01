@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { Virtualizer } from '@tanstack/react-virtual'
 import { generateTransactions } from '../src/domain/transactions/generateTransactions.ts'
 import { defaultSelections, processTransactions } from '../src/domain/transactions/processTransactions.ts'
 import { formatAmount, formatDate } from '../src/domain/transactions/formatTransaction.ts'
@@ -44,6 +45,24 @@ for (const size of datasetSizes) {
     }
     assert.strictEqual(processed.records[0], records[Number(processed.records[0].id.slice(4)) - 1])
   }
+  // Headless range/identity checks only: these do not prove mounted DOM or accessibility.
+  const ordered = processTransactions(records, defaultSelections).records
+  for (const target of [0, Math.floor(size / 2), size - 1]) {
+    const virtualizer = new Virtualizer({
+      count: size, getScrollElement: () => null, getItemKey: index => ordered[index].id,
+      estimateSize: () => 48, overscan: 5, initialRect: { height: 576, width: 1150 },
+      initialOffset: Math.min(target * 48, size * 48 - 576),
+      observeElementRect: () => undefined, observeElementOffset: () => undefined, scrollToFn: () => undefined,
+    })
+    const items = virtualizer.getVirtualItems()
+    assert.ok(items.length <= 23)
+    assert.ok(items.some(item => item.index === target))
+    for (const item of items) assert.equal(item.key, ordered[item.index].id)
+    virtualizer.resizeItem(target, 96)
+    assert.equal(virtualizer.getTotalSize(), size * 48 + 48)
+    assert.equal(virtualizer.getVirtualItems().find(item => item.index === target)?.size, 96)
+  }
+  console.log(`PASS ${size}: headless first/middle/last virtual ranges, bounded range size, stable IDs and dynamic sizing`)
   const selections = { ...defaultSelections, query: '  DEMO  ', statuses: ['success', 'pending'] as const, types: ['debit'] as const }
   const expected = records.filter(row => row.merchant.toLowerCase().includes('demo') && row.status !== 'failed' && row.type === 'debit')
   assert.deepEqual(new Set(ids(processTransactions(records, selections).records)), new Set(ids(expected)))
@@ -80,3 +99,29 @@ state = explorerReducer(state, { type: 'confirm-dataset' })
 assert.equal(state.datasetRevision, 3)
 assert.equal(state.mode, 'normal')
 console.log('PASS fixture semantics, calendar/INR formatting, immutable source, reducer confirmation/cancel/reset/continuity and activation revisions')
+
+for (const size of datasetSizes) {
+  let modeState = explorerReducer(initialExplorerState, { type: 'request-mode', mode: 'optimized' })
+  modeState = explorerReducer(modeState, { type: 'request-dataset', size })
+  modeState = explorerReducer(modeState, { type: 'select', selections: { query: 'shop', statuses: ['pending'], types: ['debit'], sortField: 'amount', sortDirection: 'asc' } })
+  assert.equal(modeState.size, size)
+  assert.equal(modeState.pendingSize, null)
+  const optimized = modeState
+  modeState = explorerReducer(modeState, { type: 'request-mode', mode: 'normal' })
+  if (size !== 10000) {
+    assert.equal(modeState.mode, 'optimized')
+    assert.equal(modeState.pendingMode, 'normal')
+    assert.deepEqual(explorerReducer(modeState, { type: 'cancel-dataset' }), optimized)
+    modeState = explorerReducer(modeState, { type: 'confirm-dataset' })
+  }
+  assert.equal(modeState.mode, 'normal')
+  assert.strictEqual(modeState.selections, optimized.selections)
+  assert.equal(modeState.datasetRevision, optimized.datasetRevision)
+  modeState = explorerReducer(modeState, { type: 'request-mode', mode: 'optimized' })
+  assert.deepEqual(modeState, optimized)
+  const reset = explorerReducer(modeState, { type: 'reset' })
+  assert.equal(reset.mode, 'optimized')
+  assert.equal(reset.size, size)
+  assert.deepEqual(reset.selections, defaultSelections)
+}
+console.log('PASS mode round-trips at all sizes, pending Normal activation/cancellation, unchanged dataset revision, and reset continuity')
