@@ -101,3 +101,13 @@
   .table-sort { min-height: 44px; padding: 4px; }
   .status-badge { @apply rounded border border-control px-2 py-1 capitalize; }
 }
+
+/* TanStack's positioned, measured rows; one column template keeps headers and cells aligned. */
+.virtual-transaction-table { display: grid; }
+.virtual-transaction-table thead { display: grid; position: sticky; top: 0; z-index: 2; background: var(--surface); }
+.virtual-transaction-table tr { display: grid; grid-template-columns: 140px 130px minmax(180px, 1.5fr) minmax(120px, 1fr) 165px 145px 110px 160px; }
+.virtual-transaction-table tbody { display: block; position: relative; }
+.virtual-transaction-table tbody tr { position: absolute; top: 0; left: 0; width: 100%; }
+.virtual-transaction-table th, .virtual-transaction-table td { min-width: 0; height: auto; min-height: 48px; overflow-wrap: anywhere; }
+.virtual-transaction-table th { position: static; }
+.virtual-transaction-table { min-width: 1150px; overflow-anchor: none; }
