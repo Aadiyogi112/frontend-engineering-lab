@@ -7,12 +7,16 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:profile": "tsc -b && vite build --mode profile",
+    "preview:profile": "vite preview --outDir dist-profile"
   },
   "dependencies": {
     "@tanstack/react-virtual": "3.14.31",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -3,7 +3,7 @@ import { useTheme } from '../../theme/useTheme'
 
 function ThemeSelector() {
   const descriptionId = useId()
-  const { preference, resolvedTheme, setPreference, persistenceAvailable } = useTheme()
+  const { preference, resolvedTheme, setPreference, persistenceAvailable, held } = useTheme()
 
   return (
     <div className="self-start sm:shrink-0 sm:self-auto">
@@ -16,6 +16,7 @@ function ThemeSelector() {
           <button
             key={theme}
             type="button"
+            disabled={held}
             aria-pressed={resolvedTheme === theme}
             aria-describedby={descriptionId}
             onClick={() => setPreference(theme)}
@@ -54,7 +55,7 @@ function ThemeSelector() {
         className={persistenceAvailable ? 'sr-only' : 'mt-2 max-w-60 text-sm text-muted'}
         aria-live="polite"
       >
-        {!persistenceAvailable
+        {held ? 'Theme is held constant during the benchmark.' : !persistenceAvailable
           ? 'Unable to save preference; applies to this session.'
           : preference === 'system'
             ? 'Following system appearance. Choose Light or Dark to override.'
