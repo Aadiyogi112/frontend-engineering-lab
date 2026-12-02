@@ -12,7 +12,7 @@ function toggle<T>(values: readonly T[], value: T): T[] {
 export default function ExplorerControls({ selections, onChange, onReset }: Props) {
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="control-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <label className="sm:col-span-2">Search merchant or transaction ID
           <input type="search" value={selections.query} onChange={e => onChange({ query: e.target.value })}
             aria-describedby="search-hint" className="explorer-input" />
@@ -27,14 +27,14 @@ export default function ExplorerControls({ selections, onChange, onReset }: Prop
           <option value="desc">Descending</option><option value="asc">Ascending</option>
         </select></label>
       </div>
-      <div className="flex flex-wrap items-end gap-5">
-        <fieldset><legend className="font-semibold">Status</legend><div className="flex flex-wrap gap-3">
+      <div className="flex flex-col items-start gap-x-6 gap-y-3 sm:flex-row sm:flex-wrap sm:items-end">
+        <fieldset className="min-w-0"><legend className="text-sm font-medium">Status</legend><div className="flex flex-wrap gap-x-3">
           {transactionStatuses.map(status => <label className="filter-option" key={status}>
             <input type="checkbox" checked={selections.statuses.includes(status)} onChange={() => onChange({ statuses: toggle(selections.statuses, status) })} />
             <span className="capitalize">{status}</span>
           </label>)}
         </div></fieldset>
-        <fieldset><legend className="font-semibold">Type</legend><div className="flex flex-wrap gap-3">
+        <fieldset className="min-w-0"><legend className="text-sm font-medium">Type</legend><div className="flex flex-wrap gap-x-3">
           {transactionTypes.map(type => <label className="filter-option" key={type}>
             <input type="checkbox" checked={selections.types.includes(type)} onChange={() => onChange({ types: toggle(selections.types, type) })} />
             {type === 'credit' ? 'Credit · Incoming' : 'Debit · Outgoing'}

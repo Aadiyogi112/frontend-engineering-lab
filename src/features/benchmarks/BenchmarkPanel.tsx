@@ -63,7 +63,7 @@ export default function BenchmarkPanel({ onBusyChange }: { onBusyChange: (busy: 
     <h2 id="benchmarks" tabIndex={-1} className="section-heading">Benchmarks</h2>
     <div className="content-panel space-y-4">
       <BenchmarkControls config={config} setConfig={setConfig} busy={busy} start={review} cancel={() => { setStage('Cancellation requested; waiting for the browser task to return.'); abort.current?.abort('Cancelled by user') }} error={error} />
-      <p role="status">{stage}</p>
+      <p role="status" className="border-t border-subtle pt-4 text-sm font-medium">{stage}</p>
       <p className="text-sm text-muted">Observed settling is a two-frame quiet heuristic, not confirmed paint. Scripted action-to-commit excludes physical input delay. React render duration is unavailable in ordinary production builds; use the separate profiling build for that metric.</p>
       <BenchmarkSurface ref={surface} />
     </div>
@@ -71,7 +71,7 @@ export default function BenchmarkPanel({ onBusyChange }: { onBusyChange: (busy: 
     {pending && <dialog ref={dialog} className="workload-dialog" aria-labelledby="benchmark-confirm-title" aria-describedby="benchmark-confirm-description" onCancel={event => { event.preventDefault(); setPending(null) }}>
       <h3 id="benchmark-confirm-title" className="text-xl font-semibold">Run Normal and Optimized at {pending.size.toLocaleString('en-IN')}?</h3>
       <p id="benchmark-confirm-description" className="my-4">{pending.workload} workload{pending.workload === 'search' ? ` (query: ${pending.query})` : pending.workload === 'sort' ? ` (${pending.sortField} ${pending.sortDirection})` : pending.workload === 'filter' ? ' (success AND debit)' : ''}: {pending.repetitions} measured repetitions and {pending.warmups} warm-ups per implementation ({2 * (pending.repetitions + pending.warmups)} total attempts). Normal renders every match and may freeze the browser, especially at 50K/100K. Cancellation cannot interrupt a blocked main thread. This approval covers only this sequence.</p>
-      <div className="flex justify-end gap-3"><button autoFocus className="explorer-button" onClick={() => setPending(null)}>Cancel</button><button className="explorer-button" onClick={() => { void start(pending) }}>Continue</button></div>
+      <div className="flex flex-wrap justify-end gap-3"><button autoFocus className="explorer-button" onClick={() => setPending(null)}>Cancel</button><button className="explorer-button" onClick={() => { void start(pending) }}>Continue</button></div>
     </dialog>}
   </section>
 }

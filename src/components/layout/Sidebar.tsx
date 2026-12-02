@@ -8,14 +8,14 @@ export type SectionId = (typeof destinations)[number]['id']
 
 interface SidebarProps {
   activeSection: SectionId
+  onNavigate?: (section: SectionId) => void
 }
 
-function Sidebar({ activeSection }: SidebarProps) {
+function Sidebar({ activeSection, onNavigate }: SidebarProps) {
   return (
-    <nav aria-label="Main navigation" className="border-b border-subtle bg-surface p-4 sm:px-6 lg:border-r lg:border-b-0 lg:px-4 lg:py-8">
+    <nav aria-label="Main navigation" className={onNavigate ? '' : 'sticky top-0 px-4 py-8'}>
       <p className="mb-5 hidden px-3 text-sm font-semibold tracking-wide lg:block">FRONTEND ENGINEERING LAB</p>
-      {/* Keep navigation visible on compact screens until the modal drawer is implemented. */}
-      <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap lg:flex-col">
+      <ul className="space-y-2">
         {destinations.map(({ id, label }) => (
           <li key={id}>
             <a
@@ -23,7 +23,8 @@ function Sidebar({ activeSection }: SidebarProps) {
               aria-current={activeSection === id ? 'location' : undefined}
               onClick={(event) => {
                 if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                document.getElementById(id)?.focus({ preventScroll: true })
+                if (onNavigate) onNavigate(id)
+                else document.getElementById(id)?.focus({ preventScroll: true })
               }}
               className={`flex min-h-11 items-center rounded-lg border-l-4 px-3 py-2 text-sm ${
                 activeSection === id

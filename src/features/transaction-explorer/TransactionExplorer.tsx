@@ -31,20 +31,26 @@ export default function TransactionExplorer({ benchmarkBusy = false }: { benchma
     <>
       <section aria-labelledby="overview" className="space-y-4">
         <h2 id="overview" tabIndex={-1} className="section-heading">Overview</h2>
-        <div className="content-panel space-y-4">
-          <p className="text-sm font-semibold text-accent">Synthetic data · Engineering lab</p>
-          <h3 className="text-xl font-semibold">Explore the cost of rendering at scale</h3>
-          <p className="max-w-3xl text-muted">Explore deterministic financial transactions with the all-row Normal baseline or virtualized Optimized table. Dataset preparation runs in a Web Worker; transaction processing and rendering run on the main thread.</p>
-          <fieldset disabled={benchmarkBusy} className="flex flex-wrap items-start gap-6"><legend className="sr-only">Dataset and viewing mode</legend>
-            <label>Dataset<select className="explorer-input" value={state.size} onChange={e => {
+        <div className="content-panel space-y-5">
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-muted">Synthetic data · Engineering lab</p>
+            <h3 className="text-xl font-semibold tracking-tight">Explore the cost of rendering at scale</h3>
+            <p className="max-w-3xl text-sm text-muted sm:text-base">Explore deterministic financial transactions with the all-row Normal baseline or virtualized Optimized table. Dataset preparation runs in a Web Worker; transaction processing and rendering run on the main thread.</p>
+          </div>
+          <fieldset disabled={benchmarkBusy} className="grid min-w-0 gap-4 border-t border-subtle pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"><legend className="sr-only">Dataset and viewing mode</legend>
+            <label className="min-w-0 text-sm font-medium">Dataset<select className="explorer-input" value={state.size} onChange={e => {
               const size = datasetSizes.find(value => value === Number(e.target.value))
               if (size) dispatch({ type: 'request-dataset', size })
             }}>{datasetSizes.map(size => <option key={size} value={size}>{size.toLocaleString('en-IN')} transactions</option>)}</select></label>
-            <fieldset className="min-w-0"><legend className="mb-1">Viewing mode</legend>
-              <div className="flex flex-wrap gap-3">
-                <label className="filter-option"><input type="radio" name="mode" checked={state.mode === 'normal'} onChange={() => dispatch({ type: 'request-mode', mode: 'normal' })} />Normal</label>
-                <label className="filter-option"><input type="radio" name="mode" checked={state.mode === 'optimized'} onChange={() => dispatch({ type: 'request-mode', mode: 'optimized' })} />Optimized</label>
-                <label className="filter-option"><input type="radio" name="mode" checked={state.mode === 'compare'} onChange={() => dispatch({ type: 'request-mode', mode: 'compare' })} />Compare</label>
+            <fieldset className="min-w-0"><legend className="mb-1 text-sm font-medium">Viewing mode</legend>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(['normal', 'optimized', 'compare'] as const).map(mode => (
+                  <label key={mode} className="mode-option">
+                    <input type="radio" name="mode" checked={state.mode === mode} className="sr-only"
+                      onChange={() => dispatch({ type: 'request-mode', mode })} />
+                    <span className="capitalize">{mode}</span>
+                  </label>
+                ))}
               </div>
             </fieldset>
           </fieldset>
@@ -56,10 +62,10 @@ export default function TransactionExplorer({ benchmarkBusy = false }: { benchma
       <section aria-labelledby="transaction-explorer" className="space-y-4">
         <h2 id="transaction-explorer" tabIndex={-1} className="section-heading">Transaction Explorer</h2>
         <div className="content-panel space-y-5">
-          <fieldset disabled={benchmarkBusy}><legend className="sr-only">Explorer selections</legend><ExplorerControls selections={state.selections}
+          <fieldset disabled={benchmarkBusy} className="min-w-0"><legend className="sr-only">Explorer selections</legend><ExplorerControls selections={state.selections}
             onChange={selections => dispatch({ type: 'select', selections })} onReset={() => dispatch({ type: 'reset' })} /></fieldset>
           {!benchmarkBusy && <ResultAnnouncement message={state.mode === 'compare' ? 'Compare mode; explorer selections retained.' : countMessage} />}
-          <div aria-busy={!result && !benchmarkBusy} className="space-y-4">
+          <div aria-busy={!result && !benchmarkBusy} className="min-w-0 space-y-3 border-t border-subtle pt-4">
             {benchmarkBusy && <p>Explorer paused; settings are held constant during the benchmark.</p>}
             {!benchmarkBusy && state.mode === 'compare' && <p>Selections are retained above. Recorded comparisons appear in Benchmarks; choose Normal or Optimized to resume exploration.</p>}
             {!benchmarkBusy && state.mode !== 'compare' && !result && <p>{countMessage}. Dataset preparation is separate from table rendering.</p>}

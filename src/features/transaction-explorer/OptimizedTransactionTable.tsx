@@ -65,7 +65,7 @@ export default function OptimizedTransactionTable({ records, size, selections, o
     <>
       <p id="optimized-scroll-hint" className="text-sm text-muted">Scroll horizontally for all eight fields. Focus the table region and use arrow keys or Page Up/Down to explore all matching transactions; Home/End reaches the first/last record. Only nearby rows are mounted.</p>
       <div ref={scrollRef} role="region" aria-label="Optimized transaction table" aria-describedby="optimized-scroll-hint"
-        tabIndex={0} className="transaction-scroll" onKeyDown={event => {
+        tabIndex={0} className="scroll-region transaction-scroll" onKeyDown={event => {
           if (event.target !== event.currentTarget || event.altKey || event.metaKey) return
           if (event.key === 'Home' || event.key === 'End') {
             event.preventDefault()
@@ -85,7 +85,7 @@ export default function OptimizedTransactionTable({ records, size, selections, o
                 <td role="cell" className="font-mono">{row.id}</td><td role="cell"><time dateTime={row.date}>{formatDate(row.date)}</time></td>
                 <td role="cell">{row.merchant}</td><td role="cell" className="capitalize">{row.category}</td>
                 <td role="cell">{row.type === 'credit' ? 'Credit · Incoming' : 'Debit · Outgoing'}</td>
-                <td role="cell" className="amount-cell">{formatAmount(row.amount)}</td><td role="cell"><span className="status-badge">{row.status}</span></td>
+                <td role="cell" className="amount-cell">{formatAmount(row.amount)}</td><td role="cell"><span className="status-badge" data-status={row.status}>{row.status}</span></td>
                 <td role="cell">{row.paymentMethod === 'card' ? 'Card' : row.paymentMethod === 'bank-transfer' ? 'Bank transfer' : 'UPI'}</td>
               </tr>
             })}
