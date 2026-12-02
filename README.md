@@ -24,6 +24,25 @@ npm run dev
 npm run lint
 npx tsc -b
 npm run build
+npm test
+npm run test:types
+npm run verify:existing
 ```
 
-Use `npm run preview` to preview the production build locally.
+After building, start `npm run preview -- --host 127.0.0.1 --strictPort`
+in one terminal and run `npm run test:e2e` in another. The Cypress suite
+uses the production preview on port 4173.
+
+Jest covers explorer loading and recovery, stale dataset requests, and theme
+behavior. Cypress covers explorer parity and reset, keyboard navigation and
+virtualization at 50K, and one real benchmark run with cleanup. The existing
+verification scripts cover deterministic data at all supported sizes,
+transaction processing, and controlled benchmark cancellation and incomplete
+runs.
+
+For the standalone worker check, start `node scripts/verify-datasets.ts --browser`
+and run the existing browser harness assertions through Cypress:
+
+```sh
+npm run test:e2e -- --config baseUrl=http://127.0.0.1:4174,specPattern=cypress/verification/dataset-worker.cy.ts
+```
