@@ -12,8 +12,11 @@ function metricValue(sample: Measurements, key: typeof metrics[number][0]) {
 }
 export default function BenchmarkResults({ runs }: { runs: RunResult[] }) {
   return <div className="space-y-6">
-    <p>Results are cleared on reload. No measurements are persisted.</p>
-    {!runs.length && <p>Not Measured — run a workload to collect observations.</p>}
+    <div className="space-y-1">
+      <h3 className="text-base font-semibold">Recorded results</h3>
+      <p className="text-sm text-muted">Results are cleared on reload.</p>
+    </div>
+    {!runs.length && <p className="content-panel text-sm text-muted"><strong className="text-foreground">Not Measured.</strong> Run a workload to collect observations.</p>}
     {runs.map(run => {
       const problem = compatibility(run, run)
       const normal = successfulSamples(run, 'normal'), optimized = successfulSamples(run, 'optimized')
@@ -22,14 +25,16 @@ export default function BenchmarkResults({ runs }: { runs: RunResult[] }) {
         optimized: summarize(optimized.map(sample => metricValue(sample, key)).filter((value): value is number => value !== null)),
       }))
       return <article key={run.id} className="content-panel space-y-4">
-        <h3 className="font-semibold">{run.config.size.toLocaleString('en-IN')} · {run.config.workload} · {run.status}</h3>
-        <p>{run.createdAt} · {run.environment.build} · {run.config.warmups} warm-up(s), {run.config.repetitions} measured repetitions per implementation.</p>
+        <div className="space-y-1">
+          <h4 className="text-base font-semibold">{run.config.size.toLocaleString('en-IN')} · {run.config.workload} · {run.status}</h4>
+          <p className="text-sm text-muted">{run.createdAt} · {run.environment.build} · {run.config.warmups} warm-up(s), {run.config.repetitions} measured repetitions per implementation.</p>
+        </div>
         <p>{run.reason} {run.attempts.filter(attempt => !attempt.warmup && attempt.status === 'success').length} successful measured attempts / {run.attempts.filter(attempt => !attempt.warmup).length} measured attempts started. {run.plannedAttempts - run.attempts.length} planned attempts not attempted.</p>
         <p>Preparation: {run.preparation ? `${run.preparation.preparationMs.toFixed(2)} ms (${run.preparationSource})` : 'Unavailable'}. Initial shared processing, outside table timings: {run.setupProcessingMs === undefined ? 'Unavailable' : `${run.setupProcessingMs.toFixed(2)} ms`}.</p>
         {problem && <p className="performance-caution">{problem}</p>}
         <p>Median with min–max; all successful measured samples retained. Warm-ups and unsuccessful attempts are excluded. One sample is a single observation with variability unestablished.</p>
-        <div className="overflow-auto"><table className="transaction-table"><caption className="sr-only">Run summaries with sample counts and compatible reductions</caption>
-          <thead><tr><th>Metric</th><th>Normal median [min–max]; n</th><th>Optimized median [min–max]; n</th><th>Reduction</th></tr></thead>
+        <div role="region" aria-label={`Run summary for ${run.createdAt}`} tabIndex={0} className="scroll-region"><table className="result-table"><caption className="sr-only">Run summaries with sample counts and compatible reductions</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Normal median [min–max]; n</th><th scope="col">Optimized median [min–max]; n</th><th scope="col">Reduction</th></tr></thead>
           <tbody>{summaries.map(item => {
             const difference = !problem && item.normal?.count === run.config.repetitions && item.optimized?.count === run.config.repetitions ? reduction(item.normal.median, item.optimized.median) : null
             const format = (summary: ReturnType<typeof summarize>) => summary ? `${summary.median.toFixed(2)} [${summary.min.toFixed(2)}–${summary.max.toFixed(2)}]; n=${summary.count}` : 'Unavailable / excluded / not measured'
@@ -37,9 +42,9 @@ export default function BenchmarkResults({ runs }: { runs: RunResult[] }) {
           })}</tbody>
         </table></div>
         {!problem && summaries.filter(item => ['reactRenderMs', 'settlingMs', 'tableElements'].includes(item.key) && item.normal?.count === run.config.repetitions && item.optimized?.count === run.config.repetitions).map(item => <ComparisonCharts key={item.key} label={item.label} unit={item.unit} values={[{ implementation: 'Normal', value: item.normal!.median }, { implementation: 'Optimized', value: item.optimized!.median }]} />)}
-        <details><summary>Individual attempts, exact configuration and measurement metadata</summary>
-          <p>Hardware model/CPU load/thermal state: Unknown. Browser and concurrency are browser-reported hints, not hardware verification. Geometry is recorded per attempt; the two renderers use different column layout strategies.</p>
-          <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-all text-sm">{JSON.stringify(run, null, 2)}</pre>
+        <details className="space-y-3 border-t border-subtle pt-2"><summary className="cursor-pointer rounded py-3 text-sm font-semibold">Individual attempts, exact configuration and measurement metadata</summary>
+          <p className="text-sm text-muted">Hardware model/CPU load/thermal state: Unknown. Browser and concurrency are browser-reported hints, not hardware verification. Geometry is recorded per attempt; the two renderers use different column layout strategies.</p>
+          <pre role="region" aria-label="Exact run metadata" tabIndex={0} className="scroll-region max-h-96 p-3 text-xs whitespace-pre-wrap break-all">{JSON.stringify(run, null, 2)}</pre>
         </details>
       </article>
     })}

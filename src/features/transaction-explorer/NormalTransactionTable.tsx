@@ -23,7 +23,7 @@ export default function NormalTransactionTable({ records, size, selections, onSo
   return (
     <>
       <p id="table-scroll-hint" className="text-sm text-muted">Scroll horizontally for all eight fields and vertically for every matching transaction. Focus the table region to scroll with the keyboard.</p>
-      <div role="region" aria-label="Normal transaction table" aria-describedby="table-scroll-hint" tabIndex={0} className="transaction-scroll">
+      <div role="region" aria-label="Normal transaction table" aria-describedby="table-scroll-hint" tabIndex={0} className="scroll-region transaction-scroll">
         <table className="transaction-table">
           <caption className="sr-only">Normal mode · {size.toLocaleString('en-IN')} transaction dataset · {records.length.toLocaleString('en-IN')} matching transactions</caption>
           <thead><tr><th scope="col">ID</th>{sortableHeader('date', 'Date')}<th scope="col">Merchant</th><th scope="col">Category</th><th scope="col">Type</th>{sortableHeader('amount', 'Amount')}<th scope="col">Status</th><th scope="col">Payment method</th></tr></thead>
@@ -31,7 +31,7 @@ export default function NormalTransactionTable({ records, size, selections, onSo
             <td className="font-mono">{row.id}</td><td><time dateTime={row.date}>{formatDate(row.date)}</time></td>
             <td>{row.merchant}</td><td className="capitalize">{row.category}</td>
             <td>{row.type === 'credit' ? 'Credit · Incoming' : 'Debit · Outgoing'}</td>
-            <td className="amount-cell">{formatAmount(row.amount)}</td><td><span className="status-badge">{row.status}</span></td>
+            <td className="amount-cell">{formatAmount(row.amount)}</td><td><span className="status-badge" data-status={row.status}>{row.status}</span></td>
             <td>{row.paymentMethod === 'card' ? 'Card' : row.paymentMethod === 'bank-transfer' ? 'Bank transfer' : 'UPI'}</td>
           </tr>)}</tbody>
         </table>
