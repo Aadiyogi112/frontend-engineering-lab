@@ -6,6 +6,9 @@ interface ThemeContextValue {
   resolvedTheme: ResolvedTheme
   setPreference: (preference: ThemePreference) => void
   persistenceAvailable: boolean
+  held: boolean
+  holdTheme: () => void
+  releaseTheme: () => void
 }
 
 export const ThemeContext = createContext<ThemeContextValue | undefined>(undefined)

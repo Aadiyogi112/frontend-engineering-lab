@@ -4,7 +4,7 @@ import type { TransactionSelections } from '../../domain/transactions/processTra
 
 export interface ExplorerState {
   readonly size: DatasetConfig['size']
-  readonly mode: 'normal' | 'optimized'
+  readonly mode: 'normal' | 'optimized' | 'compare'
   readonly datasetRevision: number
   readonly selections: TransactionSelections
   readonly pendingSize: DatasetConfig['size'] | null
@@ -28,7 +28,7 @@ export function explorerReducer(state: ExplorerState, action: ExplorerAction): E
         : { ...state, mode: action.mode, pendingMode: null, pendingSize: null }
     case 'request-dataset':
       if (action.size === state.size) return state
-      return state.mode === 'optimized' || action.size === 10000
+      return state.mode !== 'normal' || action.size === 10000
         ? { ...state, size: action.size, datasetRevision: state.datasetRevision + 1, pendingSize: null }
         : { ...state, pendingSize: action.size }
     case 'confirm-dataset':
