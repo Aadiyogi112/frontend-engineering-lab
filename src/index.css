@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
 
 /* Light is the fallback when device preference detection is unavailable. */
 :root {
@@ -93,9 +93,24 @@
     @apply rounded-xl border border-subtle bg-surface p-4 sm:p-6;
   }
 
-  .explorer-input {
-    @apply mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-control bg-surface px-3 py-2 text-base font-normal text-foreground;
+  label:has(> .explorer-input) {
+    @apply flex min-w-0 flex-col gap-1.5 text-sm font-medium;
   }
+  label:has(> .explorer-input) > span { @apply font-normal; }
+  .explorer-input {
+    @apply block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-control bg-surface px-3 py-2 text-base/6 font-normal text-foreground;
+  }
+  .explorer-input:focus-visible { border-color: var(--focus-ring); }
+  select.explorer-input {
+    appearance: none;
+    padding-inline-end: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23748198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    text-overflow: ellipsis;
+  }
+  select.explorer-input:dir(rtl) { background-position: left 0.75rem center; }
   .explorer-button {
     @apply min-h-11 rounded-lg border border-control bg-surface px-4 py-2 font-semibold text-foreground hover:bg-hover;
   }
@@ -103,8 +118,6 @@
     @apply flex min-h-11 items-center gap-2;
   }
   .filter-option input { accent-color: var(--accent); }
-  .control-grid > label { @apply min-w-0 text-sm font-medium; }
-  .control-grid > label > span { @apply font-normal; }
   .mode-option {
     @apply relative flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-control px-1 py-2 text-center text-sm;
     overflow-wrap: anywhere;
@@ -178,6 +191,11 @@
 }
 
 @media (forced-colors: active) {
+  select.explorer-input {
+    appearance: auto;
+    padding-inline-end: 0.75rem;
+    background-image: none;
+  }
   .transaction-scroll { scrollbar-color: auto; }
   .transaction-scroll::-webkit-scrollbar-track, .transaction-scroll::-webkit-scrollbar-corner { background: Canvas; }
   .transaction-scroll::-webkit-scrollbar-thumb { background: ButtonText; border-color: Canvas; }

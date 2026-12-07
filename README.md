@@ -20,6 +20,9 @@ npm run dev
 
 ## Verification
 
+See the [deployment runbook](docs/DEPLOYMENT.md) for the production container,
+Cloudflare Pages releases, and rollback.
+
 ```sh
 npm run lint
 npx tsc -b

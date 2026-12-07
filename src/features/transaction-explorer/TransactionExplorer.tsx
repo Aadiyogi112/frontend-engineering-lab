@@ -38,11 +38,11 @@ export default function TransactionExplorer({ benchmarkBusy = false }: { benchma
             <p className="max-w-3xl text-sm text-muted sm:text-base">Explore deterministic financial transactions with the all-row Normal baseline or virtualized Optimized table. Dataset preparation runs in a Web Worker; transaction processing and rendering run on the main thread.</p>
           </div>
           <fieldset disabled={benchmarkBusy} className="grid min-w-0 gap-4 border-t border-subtle pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"><legend className="sr-only">Dataset and viewing mode</legend>
-            <label className="min-w-0 text-sm font-medium">Dataset<select className="explorer-input" value={state.size} onChange={e => {
+            <label>Dataset<select className="explorer-input" value={state.size} onChange={e => {
               const size = datasetSizes.find(value => value === Number(e.target.value))
               if (size) dispatch({ type: 'request-dataset', size })
             }}>{datasetSizes.map(size => <option key={size} value={size}>{size.toLocaleString('en-IN')} transactions</option>)}</select></label>
-            <fieldset className="min-w-0"><legend className="mb-1 text-sm font-medium">Viewing mode</legend>
+            <fieldset className="min-w-0"><legend className="mb-1.5 text-sm font-medium">Viewing mode</legend>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['normal', 'optimized', 'compare'] as const).map(mode => (
                   <label key={mode} className="mode-option">

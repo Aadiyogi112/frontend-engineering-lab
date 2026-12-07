@@ -18,10 +18,18 @@ hashSources('src')
 for (const path of ['vite.config.ts', 'package-lock.json']) fingerprint.update(readFileSync(path))
 const sourceFingerprint = fingerprint.digest('hex').slice(0, 16)
 let revision = 'unknown'
-try {
-  revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-  if (execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()) revision += '-working-tree'
-} catch { /* Unknown is surfaced in benchmark metadata. */ }
+const buildRevision = process.env.FEL_BUILD_REVISION
+if (buildRevision !== undefined) {
+  if (!/^[a-f0-9]{40}(-working-tree)?$/.test(buildRevision)) {
+    throw new Error('FEL_BUILD_REVISION must be a full Git SHA, optionally suffixed with -working-tree.')
+  }
+  revision = buildRevision
+} else {
+  try {
+    revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+    if (execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()) revision += '-working-tree'
+  } catch { /* Unknown is surfaced in benchmark metadata. */ }
+}
 
 export default defineConfig(({ mode }) => ({
   resolve: mode === 'profile' ? { alias: [{ find: /^react-dom\/client$/, replacement: 'react-dom/profiling' }] } : undefined,
