@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320" role="img" aria-labelledby="title desc">
+  <title id="title">Initial minified JavaScript</title>
+  <desc id="desc">The Vite entry file fell from 723.31 to 286.52 kilobytes, a 60.4% reduction. Values are uncompressed build output from FEL-16, and the bar scale starts at zero.</desc>
+  <rect width="760" height="320" rx="20" fill="#101c30"/>
+  <g font-family="system-ui, sans-serif" fill="#f5f8ff">
+    <text x="32" y="49" font-size="33" font-weight="700">Initial minified JavaScript</text>
+    <text x="728" y="49" text-anchor="end" font-size="28" font-weight="700" fill="#65ead1">−60.4%</text>
+    <text x="32" y="85" font-size="23" fill="#c1d0e5">Uncompressed Vite entry · before and after lazy loading</text>
+    <text x="32" y="153" font-size="25">Before</text>
+    <text x="32" y="202" font-size="25">After</text>
+    <rect x="145" y="130" width="420" height="27" rx="3" fill="#8ca4c6"/>
+    <rect x="145" y="179" width="166.38" height="27" rx="3" fill="#65ead1"/>
+    <text x="579" y="153" font-size="25">723.31 kB</text>
+    <text x="326" y="202" font-size="25">286.52 kB</text>
+    <path d="M145 123v91 M145 226H565" fill="none" stroke="#758aa7"/>
+    <text x="145" y="254" text-anchor="middle" font-size="21" fill="#c1d0e5">0</text>
+    <text x="565" y="254" text-anchor="middle" font-size="21" fill="#c1d0e5">723.31 kB</text>
+    <text x="32" y="296" font-size="21" fill="#c1d0e5">FEL-16 build report · total emitted JavaScript grew 0.3%</text>
+  </g>
+</svg>
