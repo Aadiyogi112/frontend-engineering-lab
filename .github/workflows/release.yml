@@ -1,0 +1,75 @@
+name: Release to Cloudflare Pages
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    uses: ./.github/workflows/ci.yml
+    with:
+      release: true
+
+  deploy:
+    needs: quality-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: cloudflare-pages-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://${{ vars.CLOUDFLARE_PAGES_PROJECT }}.pages.dev
+    steps:
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.quality-gate.outputs.artifact }}
+
+      - name: Validate and extract release
+        run: |
+          sha256sum -c pages.tar.gz.sha256
+          mkdir site
+          tar -xzf pages.tar.gz -C site
+          jq -e --arg tag "$GITHUB_REF_NAME" '.version == $tag and (.commit | test("^[a-f0-9]{40}$"))' site/release.json
+
+      - name: Upload static release to Cloudflare Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Set the production environment token}"
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ && "$CLOUDFLARE_PAGES_PROJECT" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+          commit=$(jq -r .commit site/release.json)
+          npx --yes wrangler@4.171.0 pages deploy site \
+            --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch main \
+            --commit-hash "$commit" --commit-message "$GITHUB_REF_NAME" --commit-dirty=false
+
+      - name: Confirm production release
+        env:
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: |
+          origin="https://$CLOUDFLARE_PAGES_PROJECT.pages.dev"
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 10 "$origin/release.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -o live.json &&
+               cmp -s site/release.json live.json; then
+              curl -fsS --max-time 10 -D live-headers -o /dev/null "$origin/fel-17-smoke"
+              grep -qi '^content-security-policy:' live-headers
+              printf '### %s deployed\n\n- URL: %s\n- Commit: `%s`\n- Archive SHA-256: `%s`\n' \
+                "$GITHUB_REF_NAME" "$origin" "$(jq -r .commit site/release.json)" \
+                "$(cut -d ' ' -f 1 pages.tar.gz.sha256)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Production did not return the expected release. Check the Pages deployment and roll back if needed."
+          exit 1
