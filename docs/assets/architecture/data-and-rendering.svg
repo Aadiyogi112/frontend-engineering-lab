@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="610" viewBox="0 0 760 610" role="img" aria-labelledby="title desc">
+  <title id="title">Transaction explorer and benchmark data flow</title>
+  <desc id="desc">The Worker generates seeded records for the dataset manager and its two-entry cache. The explorer and benchmark runner share transaction processing and select one table at a time. After benchmark timing and cleanup, the runner publishes results for the summary table and lazy Recharts.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8z" fill="#adbed9"/></marker>
+  </defs>
+  <rect width="760" height="610" rx="20" fill="#101c30"/>
+  <g font-family="system-ui, sans-serif" fill="#f5f8ff" text-anchor="middle">
+    <text x="380" y="47" font-size="32" font-weight="700">Transaction explorer and benchmarks</text>
+    <g fill="#1a2c47" stroke="#587394">
+      <rect x="38" y="77" width="320" height="73" rx="10"/><rect x="402" y="77" width="320" height="73" rx="10"/>
+      <rect x="38" y="199" width="320" height="73" rx="10"/><rect x="402" y="199" width="320" height="73" rx="10"/>
+      <rect x="170" y="324" width="420" height="73" rx="10"/>
+      <rect x="38" y="452" width="320" height="73" rx="10"/><rect x="402" y="452" width="320" height="73" rx="10" stroke="#65ead1"/>
+    </g>
+    <g stroke="#adbed9" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M198 150v45"/><path d="M562 150v45"/><path d="M198 272v25h94v23"/>
+      <path d="M562 272v25h-94v23"/><path d="M380 397v30H198v21"/><path d="M380 397v30h182v21"/>
+    </g>
+    <g font-size="26" font-weight="650">
+      <text x="198" y="109">Web Worker</text><text x="562" y="109">Explorer or runner</text>
+      <text x="198" y="231">Dataset manager</text><text x="562" y="231">Workload selections</text>
+      <text x="380" y="356">Shared processing</text>
+      <text x="198" y="484">Normal table</text><text x="562" y="484">Optimized table</text>
+    </g>
+    <g font-size="21" fill="#c1d0e5">
+      <text x="198" y="136">Seeded transactions</text><text x="562" y="136">Interactive or scripted</text>
+      <text x="198" y="258">Two-entry LRU cache</text><text x="562" y="258">Same inputs for both modes</text>
+      <text x="380" y="384">Search, filter and sort</text>
+      <text x="198" y="511">All matching rows</text><text x="562" y="511">Viewport plus overscan</text>
+      <text x="380" y="560" font-weight="650" fill="#65ead1">One renderer mounted at a time</text>
+      <text x="380" y="588">After cleanup, results feed the summary table and lazy charts.</text>
+    </g>
+  </g>
+</svg>

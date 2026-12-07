@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="530" viewBox="0 0 760 530" role="img" aria-labelledby="title desc">
+  <title id="title">Historical 10K production profiling</title>
+  <desc id="desc">React render time fell from 159.4 to 2.9 milliseconds, a 98.2% reduction. Table DOM elements fell from 110,015 to 191, a 99.8% reduction. Both bar groups start at zero and use a separate scale.</desc>
+  <rect width="760" height="530" rx="20" fill="#101c30"/>
+  <g font-family="system-ui, sans-serif" fill="#f5f8ff">
+    <text x="32" y="47" font-size="32" font-weight="700">Historical 10K production profiling</text>
+    <text x="32" y="82" font-size="23" fill="#c1d0e5">Mount · 3 measured reps + 1 warm-up per mode</text>
+    <text x="32" y="142" font-size="28" font-weight="700">React rendering</text>
+    <text x="728" y="142" text-anchor="end" font-size="27" font-weight="700" fill="#65ead1">−98.2%</text>
+    <text x="32" y="194" font-size="25">Normal</text>
+    <text x="32" y="239" font-size="25">Optimized</text>
+    <rect x="180" y="172" width="380" height="26" rx="3" fill="#8ca4c6"/>
+    <rect x="180" y="217" width="6.91" height="26" fill="#65ead1"/>
+    <text x="575" y="194" font-size="25">159.4 ms</text>
+    <text x="202" y="239" font-size="25">2.9 ms</text>
+    <path d="M180 165v83 M180 257H560" fill="none" stroke="#758aa7"/>
+    <text x="180" y="282" text-anchor="middle" font-size="21" fill="#c1d0e5">0</text>
+    <text x="560" y="282" text-anchor="middle" font-size="21" fill="#c1d0e5">159.4 ms</text>
+    <path d="M32 303H728" stroke="#455a77"/>
+    <text x="32" y="343" font-size="28" font-weight="700">Table DOM elements</text>
+    <text x="728" y="343" text-anchor="end" font-size="27" font-weight="700" fill="#65ead1">−99.8%</text>
+    <text x="32" y="395" font-size="25">Normal</text>
+    <text x="32" y="440" font-size="25">Optimized</text>
+    <rect x="180" y="373" width="380" height="26" rx="3" fill="#8ca4c6"/>
+    <rect x="180" y="418" width="0.66" height="26" fill="#65ead1"/>
+    <text x="575" y="395" font-size="25">110,015</text>
+    <text x="196" y="440" font-size="25">191</text>
+    <path d="M180 366v83 M180 458H560" fill="none" stroke="#758aa7"/>
+    <text x="180" y="483" text-anchor="middle" font-size="21" fill="#c1d0e5">0</text>
+    <text x="560" y="483" text-anchor="middle" font-size="21" fill="#c1d0e5">110,015 elements</text>
+    <text x="32" y="512" font-size="20" fill="#c1d0e5">Reconstructed from supplied historical medians</text>
+  </g>
+</svg>
