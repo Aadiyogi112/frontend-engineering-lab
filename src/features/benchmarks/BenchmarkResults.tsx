@@ -1,6 +1,8 @@
+import { lazy, Suspense } from 'react'
 import type { Measurements, RunResult } from './types.ts'
 import { compatibility, reduction, successfulSamples, summarize } from './summarizeResults.ts'
-import ComparisonCharts from './ComparisonCharts.tsx'
+
+const ComparisonCharts = lazy(() => import('./ComparisonCharts.tsx'))
 const metrics = [
   ['processingMs', 'Shared processing', 'ms'], ['reactRenderMs', 'React rendering', 'ms'],
   ['commitObservationMs', 'Request/action to commit observation', 'ms'], ['settlingMs', 'Observed settling', 'ms'],
@@ -41,7 +43,7 @@ export default function BenchmarkResults({ runs }: { runs: RunResult[] }) {
             return <tr key={item.key}><th scope="row">{item.label} ({item.unit})</th><td>{format(item.normal)}</td><td>{format(item.optimized)}</td><td>{difference === null ? 'Unavailable' : `${difference.toFixed(1)}%${difference < 0 ? ' (regression)' : ''}`}</td></tr>
           })}</tbody>
         </table></div>
-        {!problem && summaries.filter(item => ['reactRenderMs', 'settlingMs', 'tableElements'].includes(item.key) && item.normal?.count === run.config.repetitions && item.optimized?.count === run.config.repetitions).map(item => <ComparisonCharts key={item.key} label={item.label} unit={item.unit} values={[{ implementation: 'Normal', value: item.normal!.median }, { implementation: 'Optimized', value: item.optimized!.median }]} />)}
+        {!problem && summaries.filter(item => ['reactRenderMs', 'settlingMs', 'tableElements'].includes(item.key) && item.normal?.count === run.config.repetitions && item.optimized?.count === run.config.repetitions).map(item => <Suspense key={item.key} fallback={<p role="status" className="text-sm text-muted">Loading comparison chart…</p>}><ComparisonCharts label={item.label} unit={item.unit} values={[{ implementation: 'Normal', value: item.normal!.median }, { implementation: 'Optimized', value: item.optimized!.median }]} /></Suspense>)}
         <details className="space-y-3 border-t border-subtle pt-2"><summary className="cursor-pointer rounded py-3 text-sm font-semibold">Individual attempts, exact configuration and measurement metadata</summary>
           <p className="text-sm text-muted">Hardware model/CPU load/thermal state: Unknown. Browser and concurrency are browser-reported hints, not hardware verification. Geometry is recorded per attempt; the two renderers use different column layout strategies.</p>
           <pre role="region" aria-label="Exact run metadata" tabIndex={0} className="scroll-region max-h-96 p-3 text-xs whitespace-pre-wrap break-all">{JSON.stringify(run, null, 2)}</pre>
