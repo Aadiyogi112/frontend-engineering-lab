@@ -13,10 +13,14 @@ interface Props {
 
 /** Rendering-only experiment: the controller supplies the same processed records as Normal. */
 export default function OptimizedTransactionTable({ records, size, selections, onSort }: Props) {
+  'use no memo'
+
   const scrollRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLTableSectionElement>(null)
   const [headerHeight, setHeaderHeight] = useState(0)
   const getItemKey = useCallback((index: number) => records[index].id, [records])
+  // TanStack Virtual is intentionally mutable; this component is opted out of compiler memoization above.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
     count: records.length,
     getScrollElement: () => scrollRef.current,
