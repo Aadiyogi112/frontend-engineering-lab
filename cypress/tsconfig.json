@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "strict": true,
+    "types": ["cypress", "node"],
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.cypress.tsbuildinfo"
+  },
+  "include": ["**/*.ts", "../cypress.config.ts"]
+}

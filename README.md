@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Frontend Engineering Lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A portfolio project demonstrating production-grade React engineering through practical experiments, measurable performance comparisons, and documented engineering decisions.
 
-Currently, two official plugins are available:
+Built with React, TypeScript, and Vite, with ESLint and GitHub Actions for quality checks. The current application is a minimal foundation displaying the project heading.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Planned initial module
 
-## React Compiler
+The React Performance Lab will compare functionally equivalent baseline and optimized interfaces using deterministic datasets of 10,000, 50,000, and 100,000 records. Optimizations will be justified by measurements under comparable conditions, with results and trade-offs documented. These features are not implemented yet.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+See [the project vision and scope](docs/PROJECT.md) for measurement goals and future modules.
 
-## Expanding the ESLint configuration
+## Development
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+With dependencies installed, run:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Verification
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+See the [deployment runbook](docs/DEPLOYMENT.md) for the production container,
+Cloudflare Pages releases, and rollback.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm run lint
+npx tsc -b
+npm run build
+npm test
+npm run test:types
+npm run verify:existing
+```
 
+After building, start `npm run preview -- --host 127.0.0.1 --strictPort`
+in one terminal and run `npm run test:e2e` in another. The Cypress suite
+uses the production preview on port 4173.
+
+Jest covers explorer loading and recovery, stale dataset requests, and theme
+behavior. Cypress covers explorer parity and reset, keyboard navigation and
+virtualization at 50K, and one real benchmark run with cleanup. The existing
+verification scripts cover deterministic data at all supported sizes,
+transaction processing, and controlled benchmark cancellation and incomplete
+runs.
+
+For the standalone worker check, start `node scripts/verify-datasets.ts --browser`
+and run the existing browser harness assertions through Cypress:
+
+```sh
+npm run test:e2e -- --config baseUrl=http://127.0.0.1:4174,specPattern=cypress/verification/dataset-worker.cy.ts
 ```

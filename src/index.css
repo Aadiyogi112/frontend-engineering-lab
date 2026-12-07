@@ -1,0 +1,212 @@
+@import "tailwindcss" source("./");
+
+/* Light is the fallback when device preference detection is unavailable. */
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light;
+  --background: #f7f9fc;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #edf1f7;
+  --foreground: #182234;
+  --foreground-muted: #526178;
+  --border-subtle: #dce3ee;
+  --border-control: #748198;
+  --accent: #4365e8;
+  --selection-background: #e8edff;
+  --hover-background: #eef2fa;
+  --focus-ring: #2547c7;
+  --danger-foreground: #a32636;
+  --danger-background: #fff0f2;
+  --warning-foreground: #795000;
+  --warning-background: #fff5d8;
+  --success-foreground: #176448;
+  --success-background: #e9f7ef;
+  --chart-normal: #596579;
+  --chart-optimized: #4365e8;
+  --chart-grid: #dce3ee;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #10141e;
+  --surface: #1b2230;
+  --surface-raised: #242d3e;
+  --surface-muted: #151c28;
+  --foreground: #f3f5fa;
+  --foreground-muted: #9da8bd;
+  --border-subtle: #344056;
+  --border-control: #7b8aa5;
+  --accent: #688bff;
+  --selection-background: #28365a;
+  --hover-background: #263145;
+  --focus-ring: #a9bbff;
+  --danger-foreground: #ffb0b9;
+  --danger-background: #3a202b;
+  --warning-foreground: #f4cf83;
+  --warning-background: #342b1c;
+  --success-foreground: #8cdcb6;
+  --success-background: #19362e;
+  --chart-normal: #aab5ca;
+  --chart-optimized: #688bff;
+  --chart-grid: #344056;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--foreground-muted);
+  --color-subtle: var(--border-subtle);
+  --color-control: var(--border-control);
+  --color-accent: var(--accent);
+  --color-selection: var(--selection-background);
+  --color-hover: var(--hover-background);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  [tabindex="-1"]:focus {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .section-heading {
+    @apply scroll-mt-4 text-xl leading-7 font-semibold;
+  }
+
+  .content-panel {
+    @apply rounded-xl border border-subtle bg-surface p-4 sm:p-6;
+  }
+
+  label:has(> .explorer-input) {
+    @apply flex min-w-0 flex-col gap-1.5 text-sm font-medium;
+  }
+  label:has(> .explorer-input) > span { @apply font-normal; }
+  .explorer-input {
+    @apply block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-control bg-surface px-3 py-2 text-base/6 font-normal text-foreground;
+  }
+  .explorer-input:focus-visible { border-color: var(--focus-ring); }
+  select.explorer-input {
+    appearance: none;
+    padding-inline-end: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23748198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    text-overflow: ellipsis;
+  }
+  select.explorer-input:dir(rtl) { background-position: left 0.75rem center; }
+  .explorer-button {
+    @apply min-h-11 rounded-lg border border-control bg-surface px-4 py-2 font-semibold text-foreground hover:bg-hover;
+  }
+  .filter-option {
+    @apply flex min-h-11 items-center gap-2;
+  }
+  .filter-option input { accent-color: var(--accent); }
+  .mode-option {
+    @apply relative flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-control px-1 py-2 text-center text-sm;
+    overflow-wrap: anywhere;
+  }
+  .mode-option:has(:checked) { @apply border-accent bg-selection font-semibold; }
+  .mode-option:has(:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; z-index: 1; }
+  .mode-option:has(:disabled) { border-style: dashed; }
+  .performance-caution {
+    @apply rounded-lg border border-control p-3 text-sm;
+    color: var(--warning-foreground);
+    background: var(--warning-background);
+  }
+  .error-panel {
+    @apply rounded-lg border border-control p-4;
+    color: var(--danger-foreground);
+    background: var(--danger-background);
+  }
+  .workload-dialog {
+    @apply fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-xl border border-control p-6 text-foreground;
+    background: var(--surface-raised);
+  }
+  .navigation-drawer {
+    @apply fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-[min(20rem,100%)] overflow-auto border-r border-control p-4 text-foreground;
+    background: var(--surface-raised);
+  }
+  .workload-dialog::backdrop, .navigation-drawer::backdrop { background: rgb(0 0 0 / 60%); }
+  .scroll-region {
+    @apply min-w-0 max-w-full overflow-auto rounded-lg border border-control;
+    scrollbar-gutter: stable;
+  }
+  .transaction-scroll {
+    @apply max-h-[36rem];
+    /* Leave room beside content when the platform overlays its scrollbar. */
+    padding-inline-end: 1rem;
+  }
+  .transaction-scroll::-webkit-scrollbar { width: 12px; height: 12px; }
+  .transaction-scroll::-webkit-scrollbar-track { background: var(--surface-muted); }
+  .transaction-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-control);
+    border: 2px solid var(--surface-muted);
+    border-radius: 1rem;
+  }
+  .transaction-scroll::-webkit-scrollbar-corner { background: var(--surface-muted); }
+  .transaction-table { width: 100%; min-width: 1150px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+  .transaction-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-muted); text-align: left; }
+  .transaction-table th, .transaction-table td { padding: 12px; border-bottom: 1px solid var(--border-subtle); }
+  .transaction-table td { height: 48px; }
+  .transaction-table tbody tr:hover { background: var(--hover-background); }
+  .transaction-table .amount-cell { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .table-sort { min-height: 44px; padding: 4px; border-radius: 4px; }
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 text-xs leading-5 font-semibold capitalize;
+  }
+  .status-badge::before { content: ''; display: block; flex: none; }
+  .status-badge[data-status="success"] { color: var(--success-foreground); background: var(--success-background); }
+  .status-badge[data-status="success"]::before {
+    width: 0.65em; height: 0.4em; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg);
+  }
+  .status-badge[data-status="pending"] { color: var(--warning-foreground); background: var(--warning-background); }
+  .status-badge[data-status="pending"]::before {
+    width: 0.6em; height: 0.6em; border: 1px solid currentColor; border-radius: 50%;
+  }
+  .status-badge[data-status="failed"] { color: var(--danger-foreground); background: var(--danger-background); }
+  .status-badge[data-status="failed"]::before {
+    width: 0.55em; height: 0.55em; border: 1px solid currentColor; transform: rotate(45deg);
+  }
+  .result-table { @apply w-full min-w-[36rem] text-left text-sm; }
+  .result-table th, .result-table td { @apply border-b border-subtle px-3 py-2 align-top; }
+  .result-table thead { background: var(--surface-muted); }
+  .result-table td { font-variant-numeric: tabular-nums; }
+}
+
+@media (forced-colors: active) {
+  select.explorer-input {
+    appearance: auto;
+    padding-inline-end: 0.75rem;
+    background-image: none;
+  }
+  .transaction-scroll { scrollbar-color: auto; }
+  .transaction-scroll::-webkit-scrollbar-track, .transaction-scroll::-webkit-scrollbar-corner { background: Canvas; }
+  .transaction-scroll::-webkit-scrollbar-thumb { background: ButtonText; border-color: Canvas; }
+}
+
+/* TanStack's positioned, measured rows; one column template keeps headers and cells aligned. */
+.virtual-transaction-table { display: grid; }
+.virtual-transaction-table thead { display: grid; position: sticky; top: 0; z-index: 2; background: var(--surface-muted); }
+.virtual-transaction-table tr { display: grid; grid-template-columns: 140px 130px minmax(180px, 1.5fr) minmax(120px, 1fr) 165px 145px 110px 160px; }
+.virtual-transaction-table tbody { display: block; position: relative; }
+.virtual-transaction-table tbody tr { position: absolute; top: 0; left: 0; width: 100%; }
+.virtual-transaction-table th, .virtual-transaction-table td { min-width: 0; height: auto; min-height: 48px; overflow-wrap: anywhere; }
+.virtual-transaction-table th { position: static; }
+.virtual-transaction-table { min-width: 1150px; overflow-anchor: none; }
